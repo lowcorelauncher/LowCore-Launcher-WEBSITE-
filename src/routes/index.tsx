@@ -390,9 +390,9 @@ function Hero() {
             <div className="overflow-hidden rounded-lg border border-border bg-card shadow-2xl">
               <img
                 src="/launcher-hero.png"
-                alt="LowCore Client Play screen showing its active Minecraft instance and launch controls"
-                width={922}
-                height={872}
+                alt="LowCore home screen with the active game instance and instance list"
+                width={1667}
+                height={962}
                 className="block w-full"
               />
             </div>
@@ -478,6 +478,74 @@ function Features() {
   );
 }
 
+function ProductScreenshots() {
+  const screens = [
+    {
+      title: "Organize every instance",
+      description: "Keep separate game setups together and open the one you want to play.",
+      src: "/launcher-instances.png",
+      alt: "LowCore Instances page with separate Minecraft profiles and instance controls",
+      width: 1667,
+      height: 963,
+    },
+    {
+      title: "Track your play at a glance",
+      description: "Review playtime, sessions, activity, and trends from your client.",
+      src: "/launcher-stats.png",
+      alt: "LowCore Stats page showing playtime, sessions, activity, and playtime trends",
+      width: 1662,
+      height: 962,
+    },
+  ] as const;
+
+  return (
+    <section
+      className="scroll-mt-20 border-y border-border bg-card/30 py-16 sm:py-20"
+      aria-labelledby="product-screenshots-title"
+    >
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <div className="max-w-2xl">
+          <p className="font-display text-sm font-semibold uppercase tracking-widest text-coral">
+            Inside LowCore
+          </p>
+          <h2
+            id="product-screenshots-title"
+            className="mt-3 font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl"
+          >
+            Your whole Minecraft setup, in one place.
+          </h2>
+          <p className="mt-4 leading-relaxed text-muted-foreground">
+            Manage isolated instances and check your play history without leaving LowCore.
+          </p>
+        </div>
+        <div className="mt-10 grid gap-8 md:grid-cols-2">
+          {screens.map((screen) => (
+            <figure key={screen.title} className="min-w-0">
+              <div className="overflow-hidden rounded-lg border border-border bg-card">
+                <img
+                  src={screen.src}
+                  alt={screen.alt}
+                  width={screen.width}
+                  height={screen.height}
+                  className="block h-auto w-full"
+                />
+              </div>
+              <figcaption className="pt-4">
+                <h3 className="font-display text-lg font-semibold text-foreground">
+                  {screen.title}
+                </h3>
+                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                  {screen.description}
+                </p>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function ModsSection() {
   const points = [
     {
@@ -504,9 +572,9 @@ function ModsSection() {
           <div className="glass-card card-lift overflow-hidden rounded-2xl shadow-2xl">
             <img
               src="/launcher-mods.png"
-              alt="LowCore Content Browser searching mods with one-click download to a selected instance"
-              width={896}
-              height={797}
+              alt="LowCore Mod Hub with searchable mods, shaders, and resource packs"
+              width={1670}
+              height={961}
               className="block w-full"
             />
           </div>
@@ -599,9 +667,9 @@ function Customization() {
           <div className="glass-card card-lift overflow-hidden rounded-2xl shadow-2xl">
             <img
               src="/launcher-settings.png"
-              alt="LowCore Client settings screen with theme, window resolution, logging, and custom folder options"
-              width={893}
-              height={796}
+              alt="LowCore Wardrobe page for previewing and managing Minecraft skins and capes"
+              width={1662}
+              height={964}
               className="block w-full"
             />
           </div>
@@ -788,6 +856,7 @@ function Index() {
       <main>
         <Hero />
         <PerformanceSnapshot />
+        <ProductScreenshots />
         <Features />
         <ModsSection />
         <Customization />
