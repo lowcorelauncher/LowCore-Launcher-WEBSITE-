@@ -7,3 +7,4 @@
 - [x] Remove the interactive launcher/theme preview and replace it with a performance snapshot.
 - [x] Update the client size and RAM claims to the user's confirmed values; add a regression test.
 - [x] Replace previous product screenshots with the five latest supplied launcher images.
+- [ ] Replace the all-free homepage section with the supplied Free vs. LowCore Pro comparison.
