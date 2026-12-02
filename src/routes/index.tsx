@@ -29,10 +29,8 @@ import {
   Palette,
   AppWindow,
   FolderOpen,
-  BadgeDollarSign,
-  Sparkles,
-  EyeOff,
-  Infinity as InfinityIcon,
+  Check,
+  Crown,
 } from "lucide-react";
 
 
@@ -42,6 +40,62 @@ export const PERFORMANCE_STATS = [
   { value: "100 MB", label: "Client footprint", detail: "A compact install" },
   { value: "~0.5 MB", label: "RAM at idle", detail: "When the client is idle" },
   { value: "15–20 MB", label: "RAM in use", detail: "While the client is running" },
+] as const;
+
+export const FREE_PLAN_FEATURES = [
+  { id: "low-ram-launcher", title: "Ultra-low RAM footprint launcher (Windows & Linux)" },
+  {
+    id: "modrinth-curseforge-browser",
+    title: "Built-in Modrinth & CurseForge mod, shader, and resource pack browser",
+  },
+  { id: "multi-instance-version-management", title: "Multi-instance & version management" },
+  { id: "standard-dark-themes", title: "Standard dark minimalist UI themes" },
+  { id: "manual-memory-settings", title: "Manual RAM, JVM & garbage collection settings" },
+  { id: "standard-discord-rich-presence", title: "Standard Discord Rich Presence" },
+] as const;
+
+export const PRO_PLAN_FEATURES = [
+  {
+    id: "interactive-3d-villages",
+    title: "Interactive 3D Minecraft Villages",
+    description:
+      "6 live 3D village backdrops (Plains, Snowy, Desert, Taiga, Savanna & Cherry Grove) featuring your live standing 3D Minecraft character.",
+  },
+  {
+    id: "rgb-and-pro-themes",
+    title: "5 Live RGB & 3 Pro Themes",
+    description:
+      "Unlock Crimson Pro, Royal Gold, Cyber Emerald, and live Chroma RGB accents.",
+  },
+  {
+    id: "totem-crystal-huds-lc1-codes",
+    title: "Totem, Crystal HUDs & LC1 Codes",
+    description:
+      "Built-in Totem Pop Counter, Crystal Supply HUD, and shareable LC1 Profile Codes.",
+  },
+  {
+    id: "server-quick-launch",
+    title: "1-Click Server Quick-Launch",
+    description:
+      "Skip the title screen and connect straight into your favorite multiplayer server.",
+  },
+  {
+    id: "hardware-auto-tune-pro-kits",
+    title: "Hardware Auto-Tune & Pro Kits",
+    description:
+      "Smart automatic RAM, GC, and CPU thread tuning matched to your PC hardware.",
+  },
+  {
+    id: "custom-discord-spotify-horizon",
+    title: "Custom Discord Status, Spotify RPC & Horizon",
+    description:
+      "Set a custom Discord status, display live Spotify tracks with a vinyl card, and launch Horizon (Rust).",
+  },
+] as const;
+
+export const PLAN_COMPARISON = [
+  ...FREE_PLAN_FEATURES.map(({ id, title }) => ({ id, title, free: true, pro: true })),
+  ...PRO_PLAN_FEATURES.map(({ id, title }) => ({ id, title, free: false, pro: true })),
 ] as const;
 
 export const Route = createFileRoute("/")({
@@ -256,7 +310,7 @@ const NAV_LINKS = [
   { label: "Mods", href: "#mods" },
   { label: "Customize", href: "#customize" },
   { label: "Performance", href: "#performance" },
-  { label: "Free", href: "#free" },
+  { label: "Plans", href: "#plans" },
   { label: "Security", href: "#security" },
   { label: "Discord", href: DISCORD_URL, external: true },
 ];
@@ -679,42 +733,129 @@ function Customization() {
   );
 }
 
-function FreeSection() {
+function PlansSection() {
   return (
     <section
-      id="free"
-      className="relative scroll-mt-20 border-y border-border bg-card/40 py-20 sm:py-28"
+      id="plans"
+      className="scroll-mt-20 border-y border-border bg-card/30 py-20 sm:py-28"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="mx-auto max-w-2xl text-center">
-          <p className="font-display text-sm font-semibold uppercase tracking-widest text-mint">
-            100% Free
-          </p>
           <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-            The entire client is fully free.
+            Compare Plans
           </h2>
           <p className="mt-4 leading-relaxed text-muted-foreground">
-            No price tag. No premium tiers. No ads, no locked features, no catch. Every
-            instance, every mod, every setting — everything in LowCore is completely free,
-            and it always will be. Just download it and play.
+            Lightweight Minecraft performance for everyone. Upgrade to LowCore Pro for advanced
+            customization, automation, and exclusive engines.
           </p>
         </div>
 
-        <div className="mt-12 grid grid-cols-2 gap-4 md:grid-cols-4">
-          {[
-            { icon: BadgeDollarSign, value: "$0", label: "Cost, forever" },
-            { icon: Sparkles, value: "All", label: "Features unlocked" },
-            { icon: EyeOff, value: "0", label: "Ads or trackers" },
-            { icon: InfinityIcon, value: "Forever", label: "Free updates" },
-          ].map((stat) => (
-            <div key={stat.label} className="glass-card card-lift rounded-2xl p-5">
-              <stat.icon className="h-5 w-5 text-mint" />
-              <div className="mt-4 font-display text-2xl font-bold text-foreground sm:text-3xl">
-                {stat.value}
-              </div>
-              <div className="mt-1 text-sm text-muted-foreground">{stat.label}</div>
+        <div className="mt-12 grid items-stretch gap-6 lg:grid-cols-2">
+          <article className="glass-card card-lift flex flex-col rounded-lg p-6 sm:p-8">
+            <div className="flex items-center justify-between gap-4">
+              <span className="inline-flex rounded-full border border-border bg-muted/50 px-3 py-1 text-xs font-semibold uppercase text-muted-foreground">
+                Free forever
+              </span>
             </div>
-          ))}
+            <h3 className="mt-5 font-display text-2xl font-bold text-foreground">LowCore Free</h3>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+              Essential lightweight launching &amp; optimization.
+            </p>
+            <ul className="mt-7 space-y-4">
+              {FREE_PLAN_FEATURES.map((feature) => (
+                <li key={feature.id} className="flex items-start gap-3">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                  <span className="text-sm leading-relaxed text-foreground">{feature.title}</span>
+                </li>
+              ))}
+            </ul>
+            <Button asChild variant="outline" className="mt-8 w-full">
+              <a href="#download">
+                Download Free
+                <ArrowRight className="h-4 w-4" />
+              </a>
+            </Button>
+          </article>
+
+          <article className="card-lift relative flex flex-col overflow-hidden rounded-lg border border-coral/40 bg-card p-6 ring-1 ring-coral/20 sm:p-8">
+            <div className="absolute inset-x-0 top-0 h-1 bg-coral/80" aria-hidden="true" />
+            <div className="flex items-center justify-between gap-4">
+              <span className="inline-flex rounded-full border border-coral/30 bg-coral/10 px-3 py-1 text-xs font-semibold uppercase text-coral">
+                Pro / Supporter
+              </span>
+              <Crown className="h-5 w-5 shrink-0 text-coral" aria-hidden="true" />
+            </div>
+            <h3 className="mt-5 font-display text-2xl font-bold text-foreground">LowCore Pro</h3>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+              Full visual customization, PvP HUDs, hardware auto-tuning, and Horizon.
+            </p>
+            <div className="mt-5 border-t border-border pt-5">
+              <p className="text-sm font-semibold text-foreground">Everything in Free, plus</p>
+              <ul className="mt-4 space-y-4">
+                {PRO_PLAN_FEATURES.map((feature) => (
+                  <li key={feature.id} className="flex items-start gap-3">
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-coral" aria-hidden="true" />
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold leading-relaxed text-foreground">
+                        {feature.title}
+                      </p>
+                      <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                        {feature.description}
+                      </p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="mt-8 grid gap-3 sm:grid-cols-2">
+              <Button disabled className="w-full">
+                Unlock LowCore Pro
+                <ArrowRight className="h-4 w-4" />
+              </Button>
+              <Button asChild variant="outline" className="w-full">
+                <a href={DISCORD_URL} target="_blank" rel="noopener noreferrer">
+                  <MessageSquare className="h-4 w-4" />
+                  Join Discord
+                </a>
+              </Button>
+            </div>
+          </article>
+        </div>
+
+        <div className="mt-12">
+          <h3 className="font-display text-xl font-semibold text-foreground">Feature comparison</h3>
+          <div className="mt-4 overflow-x-auto rounded-lg border border-border">
+            <table className="w-full min-w-[36rem] border-collapse text-sm" aria-label="LowCore Free and LowCore Pro feature comparison">
+              <thead className="bg-muted/40 text-muted-foreground">
+                <tr>
+                  <th scope="col" className="px-4 py-3 text-left font-semibold">Feature</th>
+                  <th scope="col" className="px-4 py-3 text-center font-semibold">LowCore Free</th>
+                  <th scope="col" className="px-4 py-3 text-center font-semibold text-coral">LowCore Pro</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {PLAN_COMPARISON.map((feature) => (
+                  <tr key={feature.id}>
+                    <th scope="row" className="px-4 py-3 text-left font-medium text-foreground">
+                      {feature.title}
+                    </th>
+                    <td className="px-4 py-3 text-center">
+                      {feature.free ? (
+                        <Check className="mx-auto h-4 w-4 text-muted-foreground" aria-label="Included" />
+                      ) : (
+                        <span className="text-muted-foreground" aria-label="Not included">—</span>
+                      )}
+                    </td>
+                    <td className="px-4 py-3 text-center">
+                      {feature.pro && (
+                        <Check className="mx-auto h-4 w-4 text-coral" aria-label="Included" />
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </section>
@@ -860,7 +1001,7 @@ function Index() {
         <Features />
         <ModsSection />
         <Customization />
-        <FreeSection />
+        <PlansSection />
         <Security />
         <Download />
       </main>

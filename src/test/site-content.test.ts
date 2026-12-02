@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { PERFORMANCE_STATS, SITE_PRODUCT_NAME } from "@/routes/index";
+import {
+  FREE_PLAN_FEATURES,
+  PERFORMANCE_STATS,
+  PLAN_COMPARISON,
+  PRO_PLAN_FEATURES,
+  SITE_PRODUCT_NAME,
+} from "@/routes/index";
 
 describe("LowCore Client homepage claims", () => {
   it("uses LowCore Client as the product name", () => {
@@ -13,5 +19,31 @@ describe("LowCore Client homepage claims", () => {
       ["~0.5 MB", "RAM at idle"],
       ["15–20 MB", "RAM in use"],
     ]);
+  });
+
+  it("keeps Free and Pro feature access aligned with the supplied plan split", () => {
+    const freeFeatureIds = [
+      "low-ram-launcher",
+      "modrinth-curseforge-browser",
+      "multi-instance-version-management",
+      "standard-dark-themes",
+      "manual-memory-settings",
+      "standard-discord-rich-presence",
+    ];
+    const proFeatureIds = [
+      "interactive-3d-villages",
+      "rgb-and-pro-themes",
+      "totem-crystal-huds-lc1-codes",
+      "server-quick-launch",
+      "hardware-auto-tune-pro-kits",
+      "custom-discord-spotify-horizon",
+    ];
+
+    expect(FREE_PLAN_FEATURES.map(({ id }) => id)).toEqual(freeFeatureIds);
+    expect(PRO_PLAN_FEATURES.map(({ id }) => id)).toEqual(proFeatureIds);
+    expect(PLAN_COMPARISON.filter(({ free }) => free).map(({ id }) => id)).toEqual(freeFeatureIds);
+    expect(
+      PLAN_COMPARISON.filter(({ pro, free }) => pro && !free).map(({ id }) => id),
+    ).toEqual(proFeatureIds);
   });
 });
