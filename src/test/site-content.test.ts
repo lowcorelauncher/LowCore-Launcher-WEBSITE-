@@ -5,6 +5,7 @@ import {
   PERFORMANCE_STATS,
   PLAN_COMPARISON,
   PRO_PLAN_FEATURES,
+  PRO_PURCHASE_URL,
   SITE_PRODUCT_NAME,
 } from "@/routes/index";
 
@@ -45,5 +46,11 @@ describe("LowCore Client homepage claims", () => {
     expect(
       PLAN_COMPARISON.filter(({ pro, free }) => pro && !free).map(({ id }) => id),
     ).toEqual(proFeatureIds);
+  });
+
+  it("uses the supplied Patreon link for Pro purchases", () => {
+    expect(PRO_PURCHASE_URL).toBe(
+      "https://www.patreon.com/LowCoreLauncher/posts/support-my-work-174078024?utm_medium=clipboard_copy&utm_source=copyLink&utm_campaign=postshare_creator&utm_content=join_link",
+    );
   });
 });

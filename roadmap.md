@@ -8,4 +8,4 @@
 - [x] Update the client size and RAM claims to the user's confirmed values; add a regression test.
 - [x] Replace previous product screenshots with the five latest supplied launcher images.
 - [x] Replace the all-free homepage section with the supplied Free vs. LowCore Pro comparison.
-- [ ] Add both Pro purchase and Discord options; connect checkout after the purchase URL is supplied.
+- [x] Add both Pro purchase and Discord options; connect checkout to the supplied Patreon page.

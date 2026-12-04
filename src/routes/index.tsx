@@ -126,6 +126,8 @@ const LINUX_URL =
   "https://github.com/lowcorelauncher/LowCore-Launcher-WEBSITE-/releases/latest/download/LowCoreClient-Linux.zip";
 const DISCORD_URL = "https://discord.gg/PxF3vqqstC";
 const GITHUB_URL = "https://github.com/lowcorelauncher/LowCore-Launcher-WEBSITE-";
+export const PRO_PURCHASE_URL =
+  "https://www.patreon.com/LowCoreLauncher/posts/support-my-work-174078024?utm_medium=clipboard_copy&utm_source=copyLink&utm_campaign=postshare_creator&utm_content=join_link";
 
 type VisitorOs = "unknown" | "windows" | "linux" | "other";
 
@@ -808,9 +810,11 @@ function PlansSection() {
               </ul>
             </div>
             <div className="mt-8 grid gap-3 sm:grid-cols-2">
-              <Button disabled className="w-full">
-                Unlock LowCore Pro
-                <ArrowRight className="h-4 w-4" />
+              <Button asChild className="w-full">
+                <a href={PRO_PURCHASE_URL} target="_blank" rel="noopener noreferrer">
+                  Purchase LowCore Pro
+                  <ArrowRight className="h-4 w-4" />
+                </a>
               </Button>
               <Button asChild variant="outline" className="w-full">
                 <a href={DISCORD_URL} target="_blank" rel="noopener noreferrer">
