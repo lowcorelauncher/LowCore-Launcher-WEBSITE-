@@ -9,4 +9,4 @@
 - [x] Replace previous product screenshots with the five latest supplied launcher images.
 - [x] Replace the all-free homepage section with the supplied Free vs. LowCore Pro comparison.
 - [x] Add both Pro purchase and Discord options; connect checkout to the supplied Patreon page.
-- [ ] Redesign the homepage to match the newly uploaded LowCore visual and section specification.
+- [ ] Redesign the homepage to match the uploaded visual and section specification while preserving the auto-latest Windows installer and Linux ZIP links.

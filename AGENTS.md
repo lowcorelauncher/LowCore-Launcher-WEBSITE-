@@ -10,4 +10,4 @@
 <!-- LOVABLE:END -->
 
 - Windows downloads open a controlled Discord invitation dialog after the download click; Linux downloads first show setup instructions, then show that invitation when instructions close.
-- Keep the launcher preview's typed theme presets together in a browser-safe module so the 14 selectable palettes remain reusable and testable.
+- Keep the homepage launcher preview in a browser-safe component and its typed palettes in a browser-safe module so both preview themes and the 14 reusable presets stay testable.
