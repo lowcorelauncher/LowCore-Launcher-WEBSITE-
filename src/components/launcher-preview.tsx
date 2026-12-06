@@ -64,7 +64,7 @@ export function LauncherPreview() {
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-2xl">
-            <p className="font-mono text-xs font-medium uppercase text-emerald">LIVE PREVIEW</p>
+            <p className="font-mono text-xs font-medium uppercase text-coral">LIVE PREVIEW</p>
             <h2
               id="launcher-preview-title"
               className="mt-3 font-display text-3xl font-bold text-foreground sm:text-4xl"

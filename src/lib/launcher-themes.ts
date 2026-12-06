@@ -71,9 +71,9 @@ export const DEFAULT_LAUNCHER_PREVIEW_THEME: LauncherTheme = {
   border: "#27272A",
   text: "#FAFAFA",
   muted: "#A1A1AA",
-  accent: "#10B981",
-  accentText: "#052E22",
-  success: "#34D399",
+  accent: "#E85A52",
+  accentText: "#FFFFFF",
+  success: "#70D6A5",
 };
 
 export const LAUNCHER_PREVIEW_THEMES: LauncherTheme[] = [

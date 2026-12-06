@@ -10,3 +10,4 @@
 - [x] Replace the all-free homepage section with the supplied Free vs. LowCore Pro comparison.
 - [x] Add both Pro purchase and Discord options; connect checkout to the supplied Patreon page.
 - [ ] Redesign the homepage to match the uploaded visual and section specification while preserving the auto-latest Windows installer and Linux ZIP links.
+- [ ] Restore the original black-and-red site palette while applying the redesign.

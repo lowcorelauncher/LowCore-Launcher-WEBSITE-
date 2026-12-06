@@ -3,6 +3,19 @@ import { createFileRoute } from "@tanstack/react-router";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
   Dialog,
   DialogClose,
   DialogContent,
@@ -31,15 +44,29 @@ import {
   FolderOpen,
   Check,
   Crown,
+  ChevronDown,
+  Menu,
+  Monitor,
+  Cpu,
+  Timer,
+  Code2,
 } from "lucide-react";
+import { LauncherPreview } from "@/components/launcher-preview";
 
 
-export const SITE_PRODUCT_NAME = "LowCore Client";
+export const SITE_PRODUCT_NAME = "LowCore Launcher";
+export const SITE_VERSION = "v1.3.2.0";
 
 export const PERFORMANCE_STATS = [
   { value: "100 MB", label: "Client footprint", detail: "A compact install" },
   { value: "~0.5 MB", label: "RAM at idle", detail: "When the client is idle" },
   { value: "15–20 MB", label: "RAM in use", detail: "While the client is running" },
+] as const;
+
+export const BENCHMARK_CALLOUTS = [
+  { value: "<0.5s", label: "Cold startup" },
+  { value: "0", label: "Background processes after launch" },
+  { value: "100%", label: "Native Python + PyQt6" },
 ] as const;
 
 export const FREE_PLAN_FEATURES = [
@@ -105,13 +132,13 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "LowCore Client is a lightweight native Minecraft client with instant boot, automatic full optimization, isolated instances, Modrinth integration, and a clean 0/62 VirusTotal scan.",
+          "LowCore Launcher is a lightweight, open-source Minecraft Java launcher and Fabric optimization client for low-end PCs and competitive PvP.",
       },
-      { property: "og:title", content: `${SITE_PRODUCT_NAME} — Launch Faster. Play Smoother.` },
+      { property: "og:title", content: `${SITE_PRODUCT_NAME} — Minecraft, minus the bloat.` },
       {
         property: "og:description",
         content:
-          "A lightweight native Minecraft client built for quick launches, easy mod management, and low memory use.",
+          "An ultra-lightweight Minecraft launcher with Fabric optimization, isolated instances, mod management, and built-in themes.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
