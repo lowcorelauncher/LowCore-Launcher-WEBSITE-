@@ -187,58 +187,124 @@ const secondaryButtonClass =
 
 function PlatformDownloadButtons() {
   const os = useVisitorOs();
-  const linuxPrimary = os === "linux";
+  const primaryPlatform = os === "linux" ? "linux" : "windows";
   const [discordInvitationOpen, setDiscordInvitationOpen] = React.useState(false);
+  const [linuxInstructionsOpen, setLinuxInstructionsOpen] = React.useState(false);
 
-  const windowsButton = (
-    <a
-      href={DOWNLOAD_URL}
-      download="LowCoreClientSetup.exe"
-      onClick={(event) => {
-        event.preventDefault();
-        startDirectDownload(DOWNLOAD_URL, "LowCoreClientSetup.exe");
-        setDiscordInvitationOpen(true);
-      }}
-      className={cn(
-        "order-2 sm:order-none",
-        linuxPrimary ? secondaryButtonClass : primaryButtonClass,
-      )}
-    >
-      <DownloadIcon className="h-5 w-5 transition-transform group-hover:translate-y-0.5" />
-      <span className="flex flex-col items-start leading-tight">
-        <span>Download for Windows (.exe)</span>
-        <span className="text-xs font-normal opacity-80">v1.3 • Windows 64-bit</span>
-      </span>
-    </a>
-  );
+  const startPlatformDownload = (platform: "windows" | "linux") => {
+    if (platform === "windows") {
+      startDirectDownload(DOWNLOAD_URL, "LowCoreClientSetup.exe");
+      setDiscordInvitationOpen(true);
+      return;
+    }
 
-  const linuxButton = (
-    <LinuxDownloadButton
-      onDownloadInstructionsClosed={() => {
-        window.setTimeout(() => setDiscordInvitationOpen(true), 200);
-      }}
-      className={cn(
-        "order-1 sm:order-none",
-        linuxPrimary ? primaryButtonClass : secondaryButtonClass,
-      )}
-    />
-  );
+    startDirectDownload(LINUX_URL, "LowCoreClient-Linux.zip");
+    setLinuxInstructionsOpen(true);
+  };
+
+  const handlePlatformDownload = (
+    event: React.MouseEvent<HTMLAnchorElement>,
+    platform: "windows" | "linux",
+  ) => {
+    event.preventDefault();
+    startPlatformDownload(platform);
+  };
+
+  const primaryUrl = primaryPlatform === "linux" ? LINUX_URL : DOWNLOAD_URL;
+  const primaryFilename = primaryPlatform === "linux" ? "LowCoreClient-Linux.zip" : "LowCoreClientSetup.exe";
+  const primaryLabel = primaryPlatform === "linux" ? "Linux ZIP" : "Windows .exe";
 
   return (
     <>
-      <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
-        {linuxPrimary ? (
-          <React.Fragment key="linux-first">
-            {linuxButton}
-            {windowsButton}
-          </React.Fragment>
-        ) : (
-          <React.Fragment key="windows-first">
-            {windowsButton}
-            {linuxButton}
-          </React.Fragment>
-        )}
+      <div className="flex items-stretch gap-2">
+        <Button asChild className="btn-glow btn-glow-hover h-auto rounded-lg px-0 py-0 text-primary-foreground">
+          <a
+            href={primaryUrl}
+            download={primaryFilename}
+            rel="noopener noreferrer"
+            onClick={(event) => handlePlatformDownload(event, primaryPlatform)}
+            className="flex min-h-12 items-center gap-3 px-4 py-2.5"
+          >
+            <DownloadIcon className="h-5 w-5 shrink-0" />
+            <span className="flex flex-col items-start leading-tight">
+              <span>Download for {primaryPlatform === "linux" ? "Linux" : "Windows"}</span>
+              <span className="font-mono text-[10px] font-normal opacity-80">{primaryLabel} · Latest release</span>
+            </span>
+          </a>
+        </Button>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button type="button" variant="outline" size="icon" className="h-12 w-11 shrink-0 rounded-lg" aria-label="Choose download platform">
+              <ChevronDown className="h-4 w-4" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start" className="w-64">
+            <DropdownMenuLabel>Choose a platform</DropdownMenuLabel>
+            <DropdownMenuItem asChild>
+              <a
+                href={DOWNLOAD_URL}
+                download="LowCoreClientSetup.exe"
+                rel="noopener noreferrer"
+                onClick={(event) => handlePlatformDownload(event, "windows")}
+                className="flex w-full items-center gap-2"
+              >
+                <Monitor className="h-4 w-4" />
+                <span>Windows 64-bit</span>
+                <span className="ml-auto font-mono text-[10px] text-muted-foreground">.exe</span>
+              </a>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <a
+                href={LINUX_URL}
+                download="LowCoreClient-Linux.zip"
+                rel="noopener noreferrer"
+                onClick={(event) => handlePlatformDownload(event, "linux")}
+                className="flex w-full items-center gap-2"
+              >
+                <LinuxIcon className="h-4 w-4" />
+                <span>Linux</span>
+                <span className="ml-auto font-mono text-[10px] text-muted-foreground">.zip</span>
+              </a>
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
+      <Dialog
+        open={linuxInstructionsOpen}
+        onOpenChange={(nextOpen) => {
+          setLinuxInstructionsOpen(nextOpen);
+          if (!nextOpen) window.setTimeout(() => setDiscordInvitationOpen(true), 200);
+        }}
+      >
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="font-display">Linux installation instructions</DialogTitle>
+            <DialogDescription>
+              Your ZIP download has started. After extracting it, run the installer script from its folder:
+            </DialogDescription>
+          </DialogHeader>
+          <pre className="overflow-x-auto rounded-lg bg-card px-4 py-3 font-mono text-xs leading-relaxed text-foreground ring-1 ring-border">
+            bash install.sh
+          </pre>
+          <div className="space-y-3 text-sm text-muted-foreground">
+            <h3 className="font-semibold text-foreground">Troubleshooting</h3>
+            <p>
+              If it asks for <code className="rounded bg-card px-1.5 py-0.5 font-mono text-xs text-foreground">libxcb-cursor0</code> or fails with an xcb error, run:
+            </p>
+            <pre className="overflow-x-auto rounded-lg bg-card px-4 py-3 font-mono text-xs leading-relaxed text-foreground ring-1 ring-border">
+              sudo apt update &amp;&amp; sudo apt install -y libxcb-cursor0
+            </pre>
+            <p>
+              On Ubuntu/GNOME, if the desktop shortcut does not open, right-click the desktop icon and choose <strong className="text-foreground">Allow Launching</strong>.
+            </p>
+          </div>
+          <DialogFooter>
+            <DialogClose asChild>
+              <Button className="bg-primary text-primary-foreground hover:bg-primary/90">Got it</Button>
+            </DialogClose>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
       <Dialog open={discordInvitationOpen} onOpenChange={setDiscordInvitationOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
@@ -336,12 +402,9 @@ function LinuxDownloadButton({
 
 const NAV_LINKS = [
   { label: "Features", href: "#features" },
-  { label: "Mods", href: "#mods" },
-  { label: "Customize", href: "#customize" },
-  { label: "Performance", href: "#performance" },
-  { label: "Plans", href: "#plans" },
-  { label: "Security", href: "#security" },
-  { label: "Discord", href: DISCORD_URL, external: true },
+  { label: "Benchmarks", href: "#benchmarks" },
+  { label: "Themes", href: "#themes" },
+  { label: "FAQ", href: "#faq" },
 ];
 
 const FEATURES = [
@@ -392,26 +455,44 @@ function Logo() {
 function Navbar() {
   return (
     <header className="glass-nav fixed inset-x-0 top-0 z-50">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
         <Logo />
-        <nav className="hidden items-center gap-7 md:flex">
+        <nav className="hidden items-center gap-5 md:flex" aria-label="Main navigation">
           {NAV_LINKS.map((link) => (
             <a
               key={link.label}
               href={link.href}
-              {...("external" in link ? { target: "_blank", rel: "noopener noreferrer" } : {})}
               className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
             >
               {link.label}
             </a>
           ))}
         </nav>
-        <a
-          href="#download"
-          className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-all hover:opacity-90"
-        >
-          Download Now
-        </a>
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          <Button asChild variant="ghost" size="icon" className="hidden sm:inline-flex" aria-label="GitHub repository">
+            <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer"><Github className="h-4 w-4" /></a>
+          </Button>
+          <Button asChild variant="ghost" size="icon" className="hidden sm:inline-flex" aria-label="Discord server">
+            <a href={DISCORD_URL} target="_blank" rel="noopener noreferrer"><MessageSquare className="h-4 w-4" /></a>
+          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button type="button" variant="ghost" size="icon" className="md:hidden" aria-label="Open navigation menu">
+                <Menu className="h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              {NAV_LINKS.map((link) => (
+                <DropdownMenuItem key={link.label} asChild>
+                  <a href={link.href} className="w-full">{link.label}</a>
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <Button asChild size="sm" className="btn-glow btn-glow-hover rounded-lg">
+            <a href="#download" className="gap-2">Download <ArrowRight className="h-3.5 w-3.5" /></a>
+          </Button>
+        </div>
       </div>
     </header>
   );
@@ -419,71 +500,37 @@ function Navbar() {
 
 function Hero() {
   return (
-    <section id="top" className="hero-aurora relative overflow-hidden pt-16">
-      <div className="grid-fade absolute inset-0" aria-hidden="true" />
-      <div className="relative mx-auto max-w-6xl px-4 pb-16 pt-12 sm:px-6 sm:pb-20 sm:pt-20">
-        <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,0.88fr)_minmax(0,1.12fr)] lg:gap-10">
-          <div className="max-w-xl">
-            <div className="mb-6 flex flex-wrap gap-2">
-              <span className="chip">Native Minecraft client</span>
-              <span className="chip chip-mint">
-                <ShieldCheck className="h-3.5 w-3.5" />
-                VirusTotal 0/62
-              </span>
-              <span className="chip">100 MB footprint</span>
-            </div>
-            <h1 className="font-display text-5xl font-bold leading-[1.04] text-foreground sm:text-6xl">
-              LowCore
-              <br />
-              <span className="text-coral">Client.</span>
-            </h1>
-            <p className="mt-5 font-display text-xl font-semibold text-foreground sm:text-2xl">
-              Launch Faster. Play Smoother.
-            </p>
-            <p className="mt-4 max-w-lg text-base leading-relaxed text-muted-foreground sm:text-lg">
-              A lightweight, easy-to-use Minecraft client that keeps instances, mods, accounts,
-              and settings together — so you can get in and play without the busywork.
-            </p>
-            <div className="mt-8">
-              <PlatformDownloadButtons />
-            </div>
-            <div className="mt-4 flex flex-wrap gap-3">
-              <a
-                href={DISCORD_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="glass-card card-lift inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold text-foreground"
-              >
-                <MessageSquare className="h-4 w-4 text-mint" />
-                Join Discord
-              </a>
-              <a
-                href={GITHUB_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="glass-card card-lift inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold text-foreground"
-              >
-                <Github className="h-4 w-4" />
-                GitHub
-              </a>
-            </div>
-          </div>
-
-          <div className="relative mx-auto w-full max-w-2xl lg:max-w-none">
-            <div className="overflow-hidden rounded-lg border border-border bg-card shadow-2xl">
-              <img
-                src="/launcher-hero.png"
-                alt="LowCore home screen with the active game instance and instance list"
-                width={1667}
-                height={962}
-                className="block w-full"
-              />
-            </div>
-            <div className="mt-3 flex items-center justify-between border-t border-border pt-3 text-xs text-muted-foreground">
-              <span>Everything you need, in one place.</span>
-              <span className="font-semibold text-coral">LOWCORE CLIENT / v1.3</span>
-            </div>
-          </div>
+    <section id="top" className="hero-aurora relative overflow-hidden border-b border-border pt-16">
+      <div className="dot-grid absolute inset-0" aria-hidden="true" />
+      <div className="relative mx-auto max-w-6xl px-4 pb-14 pt-12 text-center sm:px-6 sm:pb-16 sm:pt-16">
+        <p className="mx-auto inline-flex items-center gap-2 rounded-sm border border-border bg-card/70 px-3 py-1.5 font-mono text-[10px] uppercase text-muted-foreground sm:text-xs">
+          <span className="h-1.5 w-1.5 rounded-full bg-mint" />
+          {SITE_VERSION} <span aria-hidden="true">·</span> Open source <span aria-hidden="true">·</span> Windows &amp; Linux
+        </p>
+        <h1 className="mx-auto mt-6 max-w-4xl font-display text-5xl font-bold leading-[1.06] text-foreground sm:text-6xl">
+          Minecraft, <span className="text-coral">minus the bloat.</span>
+        </h1>
+        <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+          An ultra-lightweight Minecraft launcher and Fabric optimization client built for low-end PCs and competitive play. Launch fast, keep RAM use low, and manage everything in one place.
+        </p>
+        <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
+          <PlatformDownloadButtons />
+          <Button asChild variant="outline" className="h-12 rounded-lg px-5">
+            <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className="gap-2">
+              <Github className="h-4 w-4" /> View Source on GitHub
+            </a>
+          </Button>
+        </div>
+        <div className="mx-auto mt-7 flex max-w-3xl flex-wrap items-center justify-center gap-x-6 gap-y-3 border-t border-border/70 pt-5">
+          <span className="inline-flex items-center gap-2 font-mono text-[10px] uppercase text-muted-foreground sm:text-xs">
+            <Code2 className="h-3.5 w-3.5 text-coral" /> 100% Open Source
+          </span>
+          <span className="inline-flex items-center gap-2 font-mono text-[10px] uppercase text-muted-foreground sm:text-xs">
+            <ShieldCheck className="h-3.5 w-3.5 text-mint" /> VirusTotal 0/62
+          </span>
+          <span className="inline-flex items-center gap-2 font-mono text-[10px] uppercase text-muted-foreground sm:text-xs">
+            <Check className="h-3.5 w-3.5 text-coral" /> Zero telemetry · No ads
+          </span>
         </div>
       </div>
     </section>
@@ -493,31 +540,59 @@ function Hero() {
 function PerformanceSnapshot() {
   return (
     <section
-      id="performance"
-      className="scroll-mt-20 border-y border-border bg-card/30 py-14 sm:py-20"
-      aria-labelledby="performance-title"
+      id="benchmarks"
+      className="scroll-mt-20 border-y border-border bg-card/30 py-16 sm:py-20"
+      aria-labelledby="benchmark-title"
     >
-      <div className="mx-auto grid max-w-6xl gap-9 px-4 sm:px-6 lg:grid-cols-[0.8fr_1.2fr] lg:items-center lg:gap-14">
-        <div className="max-w-md">
-          <p className="font-display text-sm font-semibold uppercase tracking-widest text-coral">
-            Performance snapshot
-          </p>
-          <h2 id="performance-title" className="mt-3 font-display text-3xl font-bold text-foreground sm:text-4xl">
-            Lightweight by design.
-          </h2>
-          <p className="mt-4 leading-relaxed text-muted-foreground">
-            LowCore Client stays out of the way when you are not using it, and keeps its footprint
-            small while you play.
-          </p>
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:items-center">
+          <div>
+            <p className="font-mono text-xs uppercase text-coral">Built for low-end hardware</p>
+            <h2 id="benchmark-title" className="mt-3 font-display text-3xl font-bold text-foreground sm:text-4xl">
+              Less waiting. More playing.
+            </h2>
+            <p className="mt-4 max-w-lg leading-relaxed text-muted-foreground">
+              LowCore keeps memory lean at idle and stays compact while you play — without giving up Fabric optimizations or instance control.
+            </p>
+            <p className="mt-5 inline-flex items-center gap-2 font-mono text-xs text-muted-foreground">
+              <Monitor className="h-4 w-4 text-coral" /> 100 MB install footprint
+            </p>
+          </div>
+          <div className="glass-card rounded-lg p-5 sm:p-6">
+            <div className="mb-5 flex items-center justify-between gap-3">
+              <div>
+                <p className="font-mono text-[10px] uppercase text-muted-foreground">Memory profile</p>
+                <h3 className="mt-1 font-display text-lg font-semibold text-foreground">LowCore at a glance</h3>
+              </div>
+              <span className="rounded-sm border border-border px-2 py-1 font-mono text-[9px] uppercase text-muted-foreground">RAM</span>
+            </div>
+            <div className="space-y-5">
+              <div>
+                <div className="mb-2 flex items-center justify-between gap-4 text-sm">
+                  <span className="text-muted-foreground">At idle</span>
+                  <span className="font-mono text-foreground">~0.5 MB</span>
+                </div>
+                <div className="h-2 overflow-hidden rounded-full bg-secondary">
+                  <div className="h-full rounded-full bg-primary" style={{ width: "2.5%" }} />
+                </div>
+              </div>
+              <div>
+                <div className="mb-2 flex items-center justify-between gap-4 text-sm">
+                  <span className="text-muted-foreground">While running</span>
+                  <span className="font-mono text-foreground">15–20 MB</span>
+                </div>
+                <div className="h-2 overflow-hidden rounded-full bg-secondary">
+                  <div className="h-full w-full rounded-full bg-primary" />
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
-        <div className="grid divide-y divide-border sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-          {PERFORMANCE_STATS.map((stat) => (
-            <div key={stat.label} className="py-5 sm:px-5 sm:py-2 lg:px-6">
-              <p className="text-xs font-semibold uppercase text-muted-foreground">{stat.label}</p>
-              <p className="mt-2 font-display text-4xl font-bold text-coral sm:text-3xl lg:text-4xl">
-                {stat.value}
-              </p>
-              <p className="mt-2 text-sm text-muted-foreground">{stat.detail}</p>
+        <div className="mt-8 grid divide-y divide-border border-y border-border sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+          {BENCHMARK_CALLOUTS.map((stat) => (
+            <div key={stat.label} className="flex items-center gap-4 py-4 sm:px-5 sm:py-5">
+              <span className="font-display text-2xl font-bold text-coral sm:text-3xl">{stat.value}</span>
+              <span className="max-w-40 text-xs leading-relaxed text-muted-foreground">{stat.label}</span>
             </div>
           ))}
         </div>
@@ -528,34 +603,96 @@ function PerformanceSnapshot() {
 
 function Features() {
   return (
-    <section id="features" className="relative mx-auto max-w-6xl scroll-mt-20 px-4 py-20 sm:px-6 sm:py-28">
-      <div className="max-w-2xl">
-        <p className="font-display text-sm font-semibold uppercase tracking-widest text-coral">
-          Features
-        </p>
-        <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-          Everything you need. Nothing you don't.
+    <section id="features" className="relative mx-auto max-w-6xl scroll-mt-20 px-4 py-16 sm:px-6 sm:py-20">
+      <div className="mb-9 max-w-2xl">
+        <p className="font-mono text-xs uppercase text-coral">Core features</p>
+        <h2 className="mt-3 font-display text-3xl font-bold text-foreground sm:text-4xl">
+          Everything for your next launch.
         </h2>
-        <p className="mt-4 text-muted-foreground">
-          Built from scratch for speed — no wrappers, no webviews, no wasted megabytes.
+        <p className="mt-4 leading-relaxed text-muted-foreground">
+          Mods, isolated profiles, accounts, and performance tools work together in one fast, easy-to-use launcher.
         </p>
       </div>
 
-      <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {FEATURES.map((feature) => (
-          <div
-            key={feature.title}
-            className="glass-card card-lift group rounded-2xl p-6"
-          >
-            <div className="inline-flex rounded-xl bg-coral/10 p-3 text-coral ring-1 ring-coral/20 transition-colors group-hover:bg-coral/15">
-              <feature.icon className="h-6 w-6" />
+      <div className="grid gap-4 lg:grid-cols-12">
+        <article className="glass-card card-lift rounded-lg p-5 sm:p-6 lg:col-span-7">
+          <div className="flex items-start gap-3">
+            <div className="rounded-md bg-primary/10 p-2.5 text-primary"><PackageSearch className="h-5 w-5" /></div>
+            <div>
+              <p className="font-mono text-[10px] uppercase text-muted-foreground">Mod library</p>
+              <h3 className="mt-1 font-display text-xl font-semibold text-foreground">Mods, shaders &amp; packs — one search.</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Browse Modrinth and CurseForge, install with one click, and let LowCore resolve dependencies.</p>
             </div>
-            <h3 className="mt-5 font-display text-lg font-semibold text-foreground">
-              {feature.title}
-            </h3>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{feature.body}</p>
           </div>
-        ))}
+          <div className="mt-5 grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(180px,0.72fr)]">
+            <div className="overflow-hidden rounded-md border border-border bg-card">
+              <img src="/launcher-mods.png" alt="LowCore Mod Hub with mods, resource packs, and shaders" width={1670} height={961} className="block h-auto w-full" />
+            </div>
+            <div className="flex flex-col gap-3">
+              <div className="flex items-center gap-2 rounded-md border border-border bg-background px-3 py-2.5 text-xs text-muted-foreground">
+                <Search className="h-3.5 w-3.5 shrink-0" /> Search mods and packs
+              </div>
+              {[
+                { name: "Sodium", detail: "Performance" },
+                { name: "Lithium", detail: "Optimization" },
+                { name: "Iris", detail: "Shaders" },
+                { name: "FerriteCore", detail: "Memory" },
+              ].map((mod) => (
+                <div key={mod.name} className="flex items-center justify-between gap-2 rounded-md border border-border bg-background px-3 py-2 text-xs">
+                  <span className="min-w-0 truncate font-medium text-foreground">{mod.name}</span>
+                  <span className="shrink-0 font-mono text-[9px] text-muted-foreground">{mod.detail} · Add</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </article>
+
+        <article className="glass-card card-lift rounded-lg p-5 sm:p-6 lg:col-span-5">
+          <div className="flex items-start gap-3">
+            <div className="rounded-md bg-primary/10 p-2.5 text-primary"><Layers className="h-5 w-5" /></div>
+            <div>
+              <p className="font-mono text-[10px] uppercase text-muted-foreground">Instances</p>
+              <h3 className="mt-1 font-display text-xl font-semibold text-foreground">Keep every setup separate.</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Crystal PvP, SMP, and mod testing profiles stay isolated with no config conflicts.</p>
+            </div>
+          </div>
+          <div className="mt-5 overflow-hidden rounded-md border border-border bg-card">
+            <img src="/launcher-instances.png" alt="LowCore Instances screen with separate Minecraft profiles" width={1667} height={963} className="block h-auto w-full" />
+          </div>
+        </article>
+
+        <article className="glass-card card-lift rounded-lg p-5 sm:p-6 lg:col-span-5">
+          <div className="flex items-start gap-3">
+            <div className="rounded-md bg-primary/10 p-2.5 text-primary"><UsersRound className="h-5 w-5" /></div>
+            <div>
+              <p className="font-mono text-[10px] uppercase text-muted-foreground">Accounts</p>
+              <h3 className="mt-1 font-display text-xl font-semibold text-foreground">Microsoft or offline. Your choice.</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Use secure Microsoft sign-in or a local offline profile, then switch without leaving your launcher.</p>
+            </div>
+          </div>
+          <div className="mt-5 overflow-hidden rounded-md border border-border bg-card">
+            <img src="/launcher-hero.png" alt="LowCore home screen with the active instance and account controls" width={1667} height={962} className="block h-auto w-full" />
+          </div>
+        </article>
+
+        <article className="glass-card card-lift rounded-lg p-5 sm:p-6 lg:col-span-7">
+          <div className="grid gap-5 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] md:items-center">
+            <div>
+              <div className="mb-4 inline-flex rounded-md bg-primary/10 p-2.5 text-primary"><Cpu className="h-5 w-5" /></div>
+              <p className="font-mono text-[10px] uppercase text-muted-foreground">Competitive &amp; low-end ready</p>
+              <h3 className="mt-1 font-display text-xl font-semibold text-foreground">More frames. Less friction.</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Fabric workflows are tuned for older CPUs and integrated graphics, with the tools you need close at hand.</p>
+              <div className="mt-4 flex flex-wrap gap-2 font-mono text-[9px] uppercase text-muted-foreground">
+                <span className="rounded-sm border border-border px-2 py-1">Fabric</span>
+                <span className="rounded-sm border border-border px-2 py-1">Sodium</span>
+                <span className="rounded-sm border border-border px-2 py-1">Lithium</span>
+              </div>
+            </div>
+            <div className="overflow-hidden rounded-md border border-border bg-card">
+              <img src="/launcher-stats.png" alt="LowCore Stats screen showing playtime and activity" width={1662} height={962} className="block h-auto w-full" />
+            </div>
+          </div>
+        </article>
       </div>
     </section>
   );
@@ -931,54 +1068,77 @@ function Security() {
   );
 }
 
-function Download() {
-  const steps = [
+function FAQSection() {
+  const questions = [
     {
-      title: "Download",
-      body: "Grab the installer for your platform — LowCoreClientSetup.exe v1.3 on Windows or the Linux .zip.",
+      question: "Is LowCore safe and open source?",
+      answer: "LowCore is open source, and its current VirusTotal scan is clean across all 62 engines. Review the project source on GitHub before installing.",
     },
     {
-      title: "Run the installer wizard",
-      body: "A few clicks and you're done. No administrator rights needed.",
+      question: "Does it support Fabric and mods?",
+      answer: "Yes. LowCore is built around Fabric and includes a browser for mods, shaders, and resource packs, with dependency resolution for your instances.",
     },
     {
-      title: "Launch & play",
-      body: "Open it from your desktop shortcut and jump straight into your worlds.",
+      question: "Which operating systems are supported?",
+      answer: "LowCore provides Windows 64-bit and Linux downloads. The download menu always points to the newest release for each platform.",
+    },
+    {
+      question: "How does it use so little RAM?",
+      answer: "The launcher is built with Python and PyQt6 instead of an embedded browser shell, keeping the launcher itself lightweight while Minecraft runs.",
     },
   ];
 
   return (
-    <section
-      id="download"
-      className="hero-aurora relative scroll-mt-20 border-t border-border py-20 sm:py-28"
-    >
-      <div className="grid-fade absolute inset-0" aria-hidden="true" />
+    <section id="faq" className="border-y border-border bg-card/30 py-16 sm:py-20" aria-labelledby="faq-title">
+      <div className="mx-auto grid max-w-6xl gap-8 px-4 sm:px-6 lg:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)]">
+        <div>
+          <p className="font-mono text-xs uppercase text-coral">FAQ</p>
+          <h2 id="faq-title" className="mt-3 font-display text-3xl font-bold text-foreground sm:text-4xl">Quick answers.</h2>
+        </div>
+        <Accordion type="single" collapsible className="border-t border-border">
+          {questions.map((item, index) => (
+            <AccordionItem key={item.question} value={`faq-${index}`} className="border-border">
+              <AccordionTrigger className="text-left text-sm font-semibold text-foreground hover:no-underline sm:text-base">
+                {item.question}
+              </AccordionTrigger>
+              <AccordionContent className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
+                {item.answer}
+              </AccordionContent>
+            </AccordionItem>
+          ))}
+        </Accordion>
+      </div>
+    </section>
+  );
+}
+
+function Download() {
+  const steps = [
+    { title: "Choose your platform", body: "Select Windows or Linux. Both links follow the newest release." },
+    { title: "Install LowCore", body: "Run the Windows setup file or follow the Linux ZIP instructions." },
+    { title: "Launch & play", body: "Open your profile, choose an instance, and jump into Minecraft." },
+  ];
+
+  return (
+    <section id="download" className="hero-aurora relative scroll-mt-20 border-t border-border py-16 sm:py-20">
+      <div className="dot-grid absolute inset-0" aria-hidden="true" />
       <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
         <div className="mx-auto max-w-2xl text-center">
-          <p className="font-display text-sm font-semibold uppercase tracking-widest text-coral">
-            Download
-          </p>
-          <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-            Ready in under a minute.
-          </h2>
+          <p className="font-mono text-xs uppercase text-coral">Get LowCore</p>
+          <h2 className="mt-3 font-display text-3xl font-bold text-foreground sm:text-4xl">Your next launch starts here.</h2>
+          <p className="mt-4 leading-relaxed text-muted-foreground">Choose your system and download the latest release.</p>
         </div>
-
-        <div className="mt-12 grid gap-5 md:grid-cols-3">
+        <div className="mt-8 flex justify-center">
+          <PlatformDownloadButtons />
+        </div>
+        <div className="mt-10 grid divide-y divide-border border-y border-border md:grid-cols-3 md:divide-x md:divide-y-0">
           {steps.map((step, index) => (
-            <div key={step.title} className="glass-card card-lift relative rounded-2xl p-6">
-              <div className="font-display text-5xl font-bold text-coral/25">
-                {String(index + 1).padStart(2, "0")}
-              </div>
-              <h3 className="mt-3 font-display text-lg font-semibold text-foreground">
-                {step.title}
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{step.body}</p>
+            <div key={step.title} className="py-4 md:px-5 md:py-5">
+              <p className="font-mono text-xs text-coral">0{index + 1}</p>
+              <h3 className="mt-2 font-display font-semibold text-foreground">{step.title}</h3>
+              <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{step.body}</p>
             </div>
           ))}
-        </div>
-
-        <div className="mt-12 flex flex-col items-center">
-          <PlatformDownloadButtons />
         </div>
       </div>
     </section>
@@ -987,33 +1147,20 @@ function Download() {
 
 function Footer() {
   return (
-    <footer className="border-t border-border py-10">
-      <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-6 px-4 sm:flex-row sm:px-6">
-        <div className="flex flex-col items-center gap-3 sm:items-start">
-          <Logo />
-          <p className="text-center text-xs text-muted-foreground sm:text-left">
-            Copyright © 2026 LowCore. Not an official Minecraft product, not approved by or
-            associated with Mojang or Microsoft.
+    <footer className="border-t border-border py-8">
+      <div className="mx-auto flex max-w-7xl flex-col gap-5 px-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <div>
+          <div className="flex items-center gap-3"><Logo /><span className="font-mono text-[10px] text-muted-foreground">{SITE_VERSION}</span></div>
+          <p className="mt-3 max-w-2xl text-xs leading-relaxed text-muted-foreground">
+            Not an official Minecraft product. Not affiliated with, approved by, or associated with Mojang or Microsoft.
           </p>
         </div>
-        <div className="flex items-center gap-3">
-          <a
-            href={DISCORD_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Discord"
-            className="glass-card card-lift rounded-xl p-2.5 text-muted-foreground transition-colors hover:text-foreground"
-          >
-            <MessageSquare className="h-5 w-5" />
+        <div className="flex items-center gap-4 text-sm">
+          <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-muted-foreground transition-colors hover:text-foreground">
+            <Github className="h-4 w-4" /> GitHub
           </a>
-          <a
-            href={GITHUB_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="GitHub"
-            className="glass-card card-lift rounded-xl p-2.5 text-muted-foreground transition-colors hover:text-foreground"
-          >
-            <Github className="h-5 w-5" />
+          <a href={DISCORD_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-muted-foreground transition-colors hover:text-foreground">
+            <MessageSquare className="h-4 w-4" /> Discord
           </a>
         </div>
       </div>
@@ -1027,13 +1174,11 @@ function Index() {
       <Navbar />
       <main>
         <Hero />
+        <LauncherPreview />
         <PerformanceSnapshot />
-        <ProductScreenshots />
         <Features />
-        <ModsSection />
-        <Customization />
         <PlansSection />
-        <Security />
+        <FAQSection />
         <Download />
       </main>
       <Footer />
