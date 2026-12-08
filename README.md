@@ -9,7 +9,8 @@ A lightweight, bloat-free Minecraft launcher built for low-end PCs and laptops.
 - Available for **Windows** and **Linux**
 
 **Website:** https://lowcore.vercel.app
-<img width="938" height="892" alt="image" src="https://github.com/user-attachments/assets/2965c915-5573-450b-8546-626405fd7414" />
+<img width="1657" height="948" alt="image" src="https://github.com/user-attachments/assets/a06b9407-7699-47b0-a70b-6744202b8241" />
+
 
 ---
 
