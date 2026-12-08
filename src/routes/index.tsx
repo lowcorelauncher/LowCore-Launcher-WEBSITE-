@@ -54,7 +54,7 @@ import {
 import { LauncherPreview } from "@/components/launcher-preview";
 
 
-export const SITE_PRODUCT_NAME = "LowCore Launcher";
+export const SITE_PRODUCT_NAME = "LowCore Client";
 export const SITE_VERSION = "v1.3.2.0";
 
 export const PERFORMANCE_STATS = [
