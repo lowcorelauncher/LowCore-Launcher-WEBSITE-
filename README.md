@@ -42,7 +42,7 @@ Get the latest version from the [website](https://lowcoremc.com) or the [Release
 
 ## Install on Linux
 
-1. Go to https://lowcore.vercel.app and click **Download for Linux**.
+1. Go to https://lowcoremc.com and click **Download for Linux**.
 2. Extract `LowCoreLauncher-Linux.zip`.
 3. Open a terminal inside the extracted folder.
 4. Run:
