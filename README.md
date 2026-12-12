@@ -16,7 +16,7 @@ A lightweight, bloat-free Minecraft launcher built for low-end PCs and laptops.
 
 ## Download
 
-Get the latest version from the [website](https://lowcore.vercel.app) or the [Releases](../../releases) page.
+Get the latest version from the [website](https://lowcoremc.com) or the [Releases](../../releases) page.
 
 | Platform | File |
 | --- | --- |
